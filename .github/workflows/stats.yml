@@ -46,20 +46,23 @@ jobs:
             echo "proceed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Generate the stats card
+      - name: Generate the stats card and the project cards
         if: steps.guard.outputs.proceed == 'true'
         env:
           # METRICS_TOKEN (a PAT) also picks up private-contribution totals;
           # the default GITHUB_TOKEN is enough for everything public.
           GITHUB_TOKEN: ${{ secrets.METRICS_TOKEN || secrets.GITHUB_TOKEN }}
-        run: python3 scripts/generate_stats.py --user ${{ github.repository_owner }} --out assets/github-stats.svg
+        run: |
+          python3 scripts/generate_stats.py --user ${{ github.repository_owner }} --out assets/github-stats.svg
+          # the project cards carry live star counts, so they are rebuilt alongside the stats
+          python3 scripts/generate_projects.py --user ${{ github.repository_owner }}
 
       - name: Commit if changed
         if: steps.guard.outputs.proceed == 'true'
         run: |
           git config user.name "Adyansh04"
           git config user.email "107831478+Adyansh04@users.noreply.github.com"
-          git add assets/github-stats.svg
+          git add assets/github-stats.svg assets/projects
           git diff --cached --quiet || git commit -m "Update GitHub stats card [skip ci]"
           for attempt in 1 2 3; do
             git pull --rebase --autostash --quiet origin main && git push --quiet && exit 0
