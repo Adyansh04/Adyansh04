@@ -11,13 +11,16 @@ Data: https://github-contributions-api.jogruber.de/v4/<user>?y=last
 import argparse
 import datetime as dt
 import json
+import math
 import urllib.request
 
 CELL, GAP = 12, 3
 PITCH = CELL + GAP
 MARGIN, TOP = 16, 34
 SCAN = 0.92               # fraction of loop spent working; rest = pause/recharge
-DUR = 26                  # seconds per loop
+DUR = 26                  # seconds per loop; main() stretches it on busy years
+PICK_S = 0.3              # seconds the gantry should get for each pick
+CAP = 100                 # contributions in one day that reach the brightest shade
 
 # GitHub Primer palette — looks native on github.com
 THEMES = {
@@ -47,7 +50,30 @@ def fetch(user, input_file):
         url = f"https://github-contributions-api.jogruber.de/v4/{user}?y=last"
         with urllib.request.urlopen(url, timeout=30) as r:
             data = json.load(r)
-    return data["contributions"], sum(data["total"].values())
+    days = data["contributions"]
+    for day in days:
+        day["level"] = level(day["count"])
+    return days, sum(data["total"].values())
+
+
+def level(count):
+    """Shade 0-4 on a square-root scale that saturates at CAP.
+
+    GitHub ranks each day against the busiest day of the year, so a single
+    200-commit day pushes every ordinary day into the lowest shade. A fixed
+    ceiling keeps the scale stable, and the square root spreads the low counts
+    apart: 1-6, 7-25, 26-56 and 57+ for CAP = 100.
+    """
+    return min(4, math.ceil(4 * math.sqrt(min(count, CAP) / CAP)))
+
+
+def level_ranges():
+    """The count range each level covers, for the legend."""
+    edges = [math.floor(CAP * (i / 4) ** 2) for i in range(4)]
+    return [f"{lo + 1}–{hi}" for lo, hi in zip(edges, edges[1:])] + [f"{edges[-1] + 1}+"]
+
+
+assert [level(c) for c in (0, 1, 6, 7, 25, 26, 56, 57, 100, 300)] == [0, 1, 1, 2, 2, 3, 3, 4, 4, 4]
 
 
 def build_grid(days):
@@ -92,22 +118,6 @@ def anim(attr, pairs, calc="linear", transform=None, dur=None):
             f'calcMode="{calc}" values="{vals}" keyTimes="{kts}"/>')
 
 
-def flash_hold(raw, flash, mapped, tv):
-    """fill timeline: raw -> flash at tv -> mapped, hold to loop end."""
-    a = max(tv - 0.005, 0.002)
-    b = a + 0.003
-    e = min(b + 0.015, 0.985)
-    return anim("fill", [(0, raw), (a, raw), (b, flash), (e, mapped), (1, mapped)])
-
-
-def pop(tv, peak=1.4):
-    """centered scale pop at tv (element must live in a g centered at its cell)."""
-    a = max(tv - 0.004, 0.002)
-    b = a + 0.004
-    e = min(b + 0.014, 0.985)
-    return anim(None, [(0, 1), (a, 1), (b, peak), (e, 1), (1, 1)], transform="scale")
-
-
 def svg_open(w, h, t, title, cmd, total, css=""):
     return [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
@@ -131,58 +141,6 @@ def legend(t, w, y, note):
     return s
 
 
-def battery(t, x, y, drain_end=SCAN):
-    """HUD battery that drains during work and recharges in the pause."""
-    return (
-        f'<g transform="translate({x},{y})">'
-        f'<rect x="0" y="0" width="30" height="11" rx="2.5" fill="none" stroke="{t["muted"]}"/>'
-        f'<rect x="31" y="3" width="2.5" height="5" rx="1" fill="{t["muted"]}"/>'
-        f'<rect x="2" y="2" width="26" height="7" rx="1.5" fill="{t["accent"]}">'
-        + anim("width", [(0, 26), (drain_end, 4), (0.985, 26), (1, 26)])
-        + '</rect>'
-        f'<text x="-5" y="9" text-anchor="end" font-size="8" fill="{t["muted"]}">BAT</text>'
-        f'<text x="15" y="9" text-anchor="middle" font-size="7" font-weight="bold" fill="{t["bg"]}" opacity="0">CHG'
-        + anim("opacity", [(0, 0), (drain_end, 0), (drain_end + 0.01, 1), (0.99, 1), (1, 0)])
-        + '</text></g>'
-    )
-
-
-def grid_cells(cols, t, consumed=None, fog=False):
-    """Static + animated cells. consumed: {(c,r): tv} -> flash+pop to mapped.
-    fog: all cells hidden until reveal time in consumed (incl. empties)."""
-    s = []
-    for c, col in enumerate(cols):
-        for r, day in enumerate(col):
-            if day is None:
-                continue
-            x, y = xy(c, r)
-            cx, cy = cxy(c, r)
-            lvl = day["level"]
-            tv = consumed.get((c, r)) if consumed else None
-            if fog:
-                real = t["empty"] if lvl == 0 else t["raw"][lvl - 1]
-                real = t["mapped"][lvl - 1] if lvl else t["empty"]
-                inner = (f'<rect x="{-CELL/2}" y="{-CELL/2}" width="{CELL}" height="{CELL}" rx="3" fill="{t["fog"]}">'
-                         + flash_hold(t["fog"], t["flash"] if lvl else real, real, tv) + '</rect>')
-                if lvl:
-                    s.append(f'<g transform="translate({cx},{cy})"><g>{pop(tv, 1.35)}{inner}</g></g>')
-                else:
-                    s.append(f'<g transform="translate({cx},{cy})">{inner}</g>')
-                continue
-            if lvl == 0:
-                s.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="3" fill="{t["empty"]}"/>')
-                continue
-            raw, mapped = t["raw"][lvl - 1], t["mapped"][lvl - 1]
-            if tv is None:
-                s.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="3" fill="{raw}"/>')
-            else:
-                s.append(
-                    f'<g transform="translate({cx},{cy})"><g>{pop(tv)}'
-                    f'<rect x="{-CELL/2}" y="{-CELL/2}" width="{CELL}" height="{CELL}" rx="3" fill="{raw}">'
-                    + flash_hold(raw, t["flash"], mapped, tv) + '</rect></g></g>')
-    return s
-
-
 def v_gantry(user, cols, total, t):
     ncols = len(cols)
     grid_w = 2 * MARGIN + ncols * PITCH - GAP
@@ -197,6 +155,7 @@ def v_gantry(user, cols, total, t):
     picks = [(c, r) for c, r in serpentine(ncols) if cols[c][r] and cols[c][r]["level"] > 0]
     np_ = len(picks)
     tp = {cr: SCAN * (i + 0.5) / np_ for i, cr in enumerate(picks)}
+    delta = min(0.012, 0.45 * SCAN / np_)   # half-width of one pick; adjacent picks stay disjoint
 
     # cells: picked ones shrink away at pick time
     for c, col in enumerate(cols):
@@ -210,9 +169,8 @@ def v_gantry(user, cols, total, t):
                 s.append(f'<rect x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="3" fill="{t["empty"]}"/>')
                 continue
             tv = tp[(c, r)]
-            a = max(tv - 0.004, 0.002)
             s.append(f'<g transform="translate({cx},{cy})"><g>'
-                     + anim(None, [(0, 1), (a, 1), (min(a + 0.008, 0.98), 0), (1, 0)], transform="scale")
+                     + anim(None, [(0, 1), (tv - delta / 3, 1), (tv + delta / 3, 0), (1, 0)], transform="scale")
                      + f'<rect x="{-CELL/2}" y="{-CELL/2}" width="{CELL}" height="{CELL}" rx="3" '
                      f'fill="{t["raw"][lvl - 1]}"/></g></g>')
 
@@ -228,16 +186,15 @@ def v_gantry(user, cols, total, t):
              f'stroke="{t["accent"]}" stroke-width="1" opacity="0.55"/>')
 
     carr = [(0, MARGIN + 12)] + [(tv, cxy(c, r)[0]) for (c, r), tv in tp.items()] + [(1, MARGIN + 12)]
-    delta = min(0.012, 0.45 * SCAN / np_)   # keep extend/retract windows of adjacent picks disjoint
     arm, sleeve, grip, fingL, fingR = [(0, 0)], [(0, 0)], [(0, 0)], [], []
     py = rail_y + 16                        # finger pivot y (wrist local, before grip translate)
     for (c, r), tv in tp.items():
         depth = cxy(c, r)[1] - rail_y - 14
-        a, b, e = max(tv - delta, 0.002), tv, min(tv + delta, 0.985)
+        a, b, e, q = tv - delta, tv, tv + delta, delta / 3
         arm += [(a, 0), (b, depth), (e, 0)]
         sleeve += [(a, 0), (b, depth * 0.55), (e, 0)]
         grip += [(a, 0), (b, depth), (e, 0)]
-        fingL += [(a, 0), (a + 0.002, 26), (b - 0.002, 26), (b, 0)]   # open on descent, snap shut on pick
+        fingL += [(a, 0), (a + q, 26), (b - q, 26), (b, 0)]           # open on descent, snap shut on pick
     arm.append((1, 0))
     sleeve.append((1, 0))
     grip.append((1, 0))
@@ -277,7 +234,7 @@ def v_gantry(user, cols, total, t):
         f'<path d="M4,{py - 2} v6.5 h-2.6" fill="none" stroke="{t["steel"]}" stroke-width="1.7"/></g>'
         + f'<circle cx="0" cy="{py + 4}" r="2.6" fill="{t["warn"]}" opacity="0">'
         + anim("opacity", [(0, 0)] + [(x, v) for tv in tp.values() for x, v in
-                                      [(max(tv - 0.003, 0.001), 0), (tv, 0.9), (min(tv + 0.006, 0.98), 0)]] + [(1, 0)])
+                                      [(tv - delta / 2, 0), (tv, 0.9), (tv + delta, 0)]] + [(1, 0)])
         + '</circle></g></g>')
 
     # bins by level, filling as picks land
@@ -299,16 +256,14 @@ def v_gantry(user, cols, total, t):
         s.append(f'<g transform="translate({x0},{by + bin_h}) scale(1,-1)">'
                  f'<rect x="1.5" y="0" width="{bin_w2 - 3}" height="0" rx="2" fill="{t["mapped"][i]}" opacity="0.9">'
                  + anim("height", full, calc="discrete") + '</rect></g>')
-        s.append(f'<text x="{x0 + bin_w2 / 2}" y="{by + bin_h + 11}" text-anchor="middle" font-size="7.5" '
-                 f'fill="{t["muted"]}">L{i + 1}·{counts[i]}</text>')
-    s.append(f'<text x="{bx + 2 * (bin_w2 + 4) - 2}" y="{by - 6}" text-anchor="middle" font-size="8" '
-             f'fill="{t["muted"]}">SORT BINS</text>')
+        label = f'x="{x0 + bin_w2 / 2}" text-anchor="middle" font-size="7.5"'
+        s.append(f'<text {label} y="{by - 5}" fill="{t["muted"]}">L{i + 1}</text>'
+                 f'<text {label} y="{by + bin_h + 11}" fill="{t["text"]}">{counts[i]}</text>')
     s.append('</g>')
-    s += legend(t, w, h - 8, f"{np_} picks · sorted by intensity level")
+    scale = " · ".join(f"L{i + 1} {r}" for i, r in enumerate(level_ranges()))
+    s += legend(t, w, h - 8, f"{np_} picks · {scale} per day")
     s.append('</svg>')
     return "\n".join(s)
-
-
 
 
 def main():
@@ -318,7 +273,9 @@ def main():
     p.add_argument("--input", help="local contributions JSON, for offline runs")
     args = p.parse_args()
 
+    global DUR
     days, total = fetch(args.user, args.input)
+    DUR = min(60, max(DUR, round(PICK_S * sum(d["level"] > 0 for d in days))))
     cols = build_grid(days)
     for theme in THEMES:
         path = f"{args.out_dir}/contrib-gantry-{theme}.svg"

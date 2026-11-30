@@ -29,34 +29,43 @@
 
 ---
 
-## 🌐 Project Network
+## 🔭 Projects
 
-<table>
-<tr>
-<td align="center" valign="top">
-  <img src="./assets/icons/_gap-l.svg" alt="" width="24"/><br/>
-  <a href="https://github.com/Adyansh04/grove-g1" title="grove-g1 — Embodied-AI autonomy stack for the Unitree G1 humanoid — SLAM, Nav2, MoveIt."><img src="./assets/icons/grove.svg" alt="grove-g1" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/go2-ros2-inspection" title="Go2 Inspection — Language-driven inspection on a Unitree Go2 quadruped — RTAB-Map, Nav2, YOLOE."><img src="./assets/icons/go2.svg" alt="Go2 Inspection" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/whycode" title="WhyCode — 6-DOF fiducial localization in C++ — SIMD-tuned, CPU 180% to 12%."><img src="./assets/icons/whycode.svg" alt="WhyCode" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/olive" title="OLIVE — LiDAR + IMU + vision + encoder fusion (iSAM2) for drift-free localization."><img src="./assets/icons/olive.svg" alt="OLIVE" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/R2-Robocon" title="R2 Robocon — ABU Robocon 2024 mecanum robot — YOLO detection, Nav2 waypoint autonomy."><img src="./assets/icons/r2.svg" alt="R2 Robocon" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/AgroBot" title="AgroBot — Cotton-plucking agricultural AMR — Cartographer SLAM, YOLO, manipulator."><img src="./assets/icons/agro.svg" alt="AgroBot" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/omnibot" title="OmniBot — Three-wheel kiwi-drive robot — Micro-ROS on ESP32, EKF pose estimation."><img src="./assets/icons/omni.svg" alt="OmniBot" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/eyrc23_gg_1306" title="Vanguard — eYRC 2023-24 — overhead-camera A* navigation with CNN localization."><img src="./assets/icons/van.svg" alt="Vanguard" width="24"/></a>
-</td>
-<td><img src="./assets/project-network.svg" alt="Project routing network — 15 repositories routed through a QC sort hub and classified by category" width="850"/></td>
-<td align="center" valign="top">
-  <img src="./assets/icons/_gap-r.svg" alt="" width="24"/><br/>
-  <a href="https://github.com/Adyansh04/TelloEDU-ROS2" title="Drone Systems — Indoor drone autonomy on Tello EDU and Crazyflie — Nav2, SLAM Toolbox."><img src="./assets/icons/drone.svg" alt="Drone Systems" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/r1-demo-rc" title="R1 Demo — Unitree R1 humanoid teleoperation, joint control and simulation."><img src="./assets/icons/r1.svg" alt="R1 Demo" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/sepsis-atlas" title="Sepsis Atlas — Local-first clinical RAG — trial PDFs into grounded evidence tables."><img src="./assets/icons/sepsis.svg" alt="Sepsis Atlas" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/hex-game-hackathon" title="Hex AI — 1st place — autonomous Hex agent driven by Monte-Carlo Tree Search."><img src="./assets/icons/hex.svg" alt="Hex AI" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/itestra-hackathon" title="Itestra Snake — 2nd place — real-time bot for a competitive multiplayer Snake arena."><img src="./assets/icons/snake.svg" alt="Itestra Snake" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/ros2-project-template" title="ros2-template — Production-ready ROS 2 C++/Python template — CMake, GTest, CI/CD."><img src="./assets/icons/tpl.svg" alt="ros2-template" width="24"/></a><br/>
-  <a href="https://github.com/Adyansh04/ros-docker-dev" title="ros-docker-dev — GPU-accelerated Docker development environments for ROS 1 and ROS 2."><img src="./assets/icons/dock.svg" alt="ros-docker-dev" width="24"/></a>
-</td>
-</tr>
-</table>
+<p align="center"><sub><b>ROBOT AUTONOMY STACKS</b></sub></p>
+<p align="center">
+  <a href="https://github.com/Adyansh04/grove-g1" title="grove-g1 — Autonomy stack for the Unitree G1 humanoid: a learned walking policy, Nav2, MoveIt 2 and behaviour-tree missions, built sim-first on MuJoCo."><img src="./assets/projects/grove-g1.svg" width="49.4%" alt="grove-g1"/></a>
+  <a href="https://github.com/Adyansh04/SightHound" title="SightHound — Turns a Unitree B2 into a site safety inspector: maps a construction site, inspects every ladder and writes the protocol with photo evidence."><img src="./assets/projects/sighthound.svg" width="49.4%" alt="SightHound"/></a>
+  <a href="https://github.com/Adyansh04/go2-ros2-inspection" title="go2-ros2-inspection — A Unitree Go2 maps an unknown facility, splits it into zones and inspects each with an open-vocabulary detector, driven by plain language over MCP."><img src="./assets/projects/go2-ros2-inspection.svg" width="49.4%" alt="go2-ros2-inspection"/></a>
+  <a href="https://github.com/Adyansh04/piper-stack" title="piper-stack — ROS 2 stack for the AgileX Piper arm: C++ ros2_control over CAN, Isaac Sim and Isaac Lab for training, and pick-and-place skills on a behaviour tree."><img src="./assets/projects/piper-stack.svg" width="49.4%" alt="piper-stack"/></a>
+</p>
+
+<p align="center"><sub><b>PERCEPTION, WORLD MODELS &amp; AI AGENTS</b></sub></p>
+<p align="center">
+  <a href="https://github.com/Adyansh04/canopy" title="canopy — A semantic world model on the SLAM map: rooms, doorways, objects and camera coverage, filled in by exploration and open-vocabulary detection."><img src="./assets/projects/canopy.svg" width="49.4%" alt="canopy"/></a>
+  <a href="https://github.com/Adyansh04/nervros" title="NervROS — Talk to your ROS 2 robot. A Rust agent that sees through its cameras and turns requests into behaviour-tree missions you approve before anything moves."><img src="./assets/projects/nervros.svg" width="49.4%" alt="NervROS"/></a>
+  <a href="https://github.com/Adyansh04/whycode" title="whycode — C++20 detector for WhyCon / WhyCode markers: ID, 6-DoF pose and tracking in about 1.3 ms per 720p frame on one core, benchmarked against AprilTag."><img src="./assets/projects/whycode.svg" width="49.4%" alt="whycode"/></a>
+  <a href="https://github.com/Adyansh04/olive" title="OLIVE — Factor-graph fusion of LiDAR, IMU, wheel encoders, fiducials and vision on GTSAM iSAM2: about 2 cm over 56 m loops, a drop-in backend for Nav2."><img src="./assets/projects/olive.svg" width="49.4%" alt="OLIVE"/></a>
+  <a href="https://github.com/Adyansh04/whycode-sim" title="whycode-sim — Isaac Sim warehouse for benchmarking marker detectors: a Nova Carter loops past the markers and records camera, odometry and exact ground-truth poses."><img src="./assets/projects/whycode-sim.svg" width="49.4%" alt="whycode-sim"/></a>
+  <a href="https://github.com/Adyansh04/sepsis-atlas" title="Sepsis Atlas — Turns sepsis research PDFs into source-grounded evidence tables: local indexing, schema-validated rows, verified quotes and confidence scores."><img src="./assets/projects/sepsis-atlas.svg" width="49.4%" alt="Sepsis Atlas"/></a>
+</p>
+
+<p align="center"><sub><b>MOBILE ROBOTS &amp; DRONES</b></sub></p>
+<p align="center">
+  <a href="https://github.com/Adyansh04/AgroBot" title="AgroBot — Cotton-plucking robot on an omni X-drive base: YOLO finds the bolls, the robot aligns, and a lift and claw pluck them. Dual ESP32 micro-ROS firmware."><img src="./assets/projects/agrobot.svg" width="49.4%" alt="AgroBot"/></a>
+  <a href="https://github.com/Adyansh04/R2-Robocon" title="R2-Robocon — Autonomous robot for ABU Robocon 2024: camera-based ball and silo tracking, line following, and micro-ROS linking ROS 2 to the microcontrollers."><img src="./assets/projects/r2-robocon.svg" width="49.4%" alt="R2-Robocon"/></a>
+  <a href="https://github.com/Adyansh04/omnibot" title="omnibot — Three-wheel kiwi-drive robot in ROS 2: ros2_control omnidirectional controller, EKF localization, RPLidar SLAM mapping and a Gazebo simulation."><img src="./assets/projects/omnibot.svg" width="49.4%" alt="omnibot"/></a>
+  <a href="https://github.com/Adyansh04/eyrc23_gg_1306" title="GeoGuide — e-Yantra Robotics Competition 2023, GeoGuide theme: CNN event classification, QGIS georeferencing and ArUco tracking from an overhead camera."><img src="./assets/projects/eyrc23_gg_1306.svg" width="49.4%" alt="GeoGuide"/></a>
+  <a href="https://github.com/Adyansh04/SkyNet-ROS2" title="SkyNet-ROS2 — ROS 2 package for Crazyflie 2.1 drones: video streaming, mapping and navigation on ROS 2 Humble, with keyboard teleoperation."><img src="./assets/projects/skynet-ros2.svg" width="49.4%" alt="SkyNet-ROS2"/></a>
+  <a href="https://github.com/Adyansh04/TelloEDU-ROS2" title="TelloEDU-ROS2 — ROS 2 control for Tello EDU drones: ArUco marker tracking, YOLO object detection and tracking, a custom keyboard controller and swarm scripts."><img src="./assets/projects/telloedu-ros2.svg" width="49.4%" alt="TelloEDU-ROS2"/></a>
+</p>
+
+<p align="center"><sub><b>GAME AI &amp; DEVELOPER TOOLING</b></sub></p>
+<p align="center">
+  <a href="https://github.com/Adyansh04/hex-game-hackathon" title="Hex Game AI — Agents for 11×11 Hex, from a naive heuristic to the alpha-beta searcher that won the hackathon final, plus a stronger resistance-based rewrite."><img src="./assets/projects/hex-game-hackathon.svg" width="49.4%" alt="Hex Game AI"/></a>
+  <a href="https://github.com/Adyansh04/itestra-hackathon" title="itestra Snake bot — Real-time bot for a multiplayer Snake arena, built at the itestra hackathon: a Python client with an arena runner, replay parser and decision log."><img src="./assets/projects/itestra-hackathon.svg" width="49.4%" alt="itestra Snake bot"/></a>
+  <a href="https://github.com/Adyansh04/ros-docker-dev" title="ros-docker-dev — Docker dev environments for ROS 1 Noetic and ROS 2 Humble to Rolling with CUDA and cuDNN, GPU vision libraries, CI publishing and per-distro tests."><img src="./assets/projects/ros-docker-dev.svg" width="49.4%" alt="ros-docker-dev"/></a>
+  <a href="https://github.com/Adyansh04/ros2-project-template" title="ros2-project-template — Compose-first ROS 2 template: Docker Compose runtime, VS Code Dev Containers, GPU and GUI support, and one config for clangd, clang-format and Ruff."><img src="./assets/projects/ros2-project-template.svg" width="49.4%" alt="ros2-project-template"/></a>
+</p>
 
 ---
 
